@@ -158,4 +158,45 @@ class PaymentNotificationParserTest {
         assertNotNull(parsed)
         assertEquals(5.0, parsed.amount)
     }
+
+    @Test
+    fun vintedIsCosmetics() {
+        assertEquals("Cosmetics", PaymentNotificationParser.inferTag("Paid 49,99 zł at Vinted"))
+    }
+
+    @Test
+    fun pubAndBarAreEatingOut() {
+        assertEquals("EatingOut", PaymentNotificationParser.inferTag("Paid 35,00 zł at The Pub"))
+        assertEquals("EatingOut", PaymentNotificationParser.inferTag("Paid 28,50 zł at Bar Mleczny"))
+    }
+
+    @Test
+    fun foodsiAndStokrotkaAreGroceries() {
+        assertEquals("Groceries", PaymentNotificationParser.inferTag("Foodsi order 42,00 zł"))
+        assertEquals("Groceries", PaymentNotificationParser.inferTag("STOKROTKA NR 0652"))
+    }
+
+    @Test
+    fun popularPolishBrandsAreTagged() {
+        assertEquals("Groceries", PaymentNotificationParser.inferTag("Zakupy w Dino"))
+        assertEquals("Groceries", PaymentNotificationParser.inferTag("Netto 23,45 zł"))
+        assertEquals("Groceries", PaymentNotificationParser.inferTag("Piotr i Paweł"))
+        assertEquals("EatingOut", PaymentNotificationParser.inferTag("Bolt Food"))
+        assertEquals("Technology", PaymentNotificationParser.inferTag("Media Expert"))
+        assertEquals("Technology", PaymentNotificationParser.inferTag("xkom"))
+        assertEquals("Cosmetics", PaymentNotificationParser.inferTag("Notino"))
+        assertEquals("Cosmetics", PaymentNotificationParser.inferTag("Rossmann"))
+        assertEquals("Health", PaymentNotificationParser.inferTag("DOZ.pl"))
+        assertEquals("Health", PaymentNotificationParser.inferTag("Luxmed"))
+        assertEquals("Bills", PaymentNotificationParser.inferTag("Play"))
+        assertEquals("Bills", PaymentNotificationParser.inferTag("Tauron"))
+    }
+
+    @Test
+    fun shortWordsDoNotMatchInsideOtherWords() {
+        assertEquals("Misc", PaymentNotificationParser.inferTag("Barcelona trip"))
+        assertEquals("Misc", PaymentNotificationParser.inferTag("Public transport"))
+        assertEquals("Misc", PaymentNotificationParser.inferTag("Display"))
+        assertEquals("Technology", PaymentNotificationParser.inferTag("PlayStation Store"))
+    }
 }

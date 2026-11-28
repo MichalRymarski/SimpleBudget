@@ -19,7 +19,7 @@ object PaymentNotificationParser {
     )
 
     private val PAYMENT_VERB =
-        Regex("""(?i)\b(paid|spent|payment|purchase|zapłac|wydano|transakcj|płatność|obciąż|pobran|mniej)""")
+        Regex("""(?i)\b(paid|spent|sent|payment|purchase|zapłac|wydano|transakcj|płatność|obciąż|pobran|mniej)""")
 
     private val AT_MERCHANT = Regex("""(?i)\bat\s+([^\n]+)""")
 
@@ -111,38 +111,106 @@ object PaymentNotificationParser {
     internal fun inferTag(input: String): String {
         val lower = input.lowercase()
         fun has(vararg keys: String) = keys.any { it in lower }
+
+        // Short or ambiguous tokens ("bar", "pub", "play") only count as whole
+        // words, so they don't fire inside names like "Barcelona" or "display".
+        fun hasWord(vararg keys: String): Boolean = keys.any { key ->
+            var index = lower.indexOf(key)
+            while (index >= 0) {
+                val before = lower.getOrNull(index - 1)
+                val after = lower.getOrNull(index + key.length)
+                if ((before == null || !before.isLetterOrDigit()) &&
+                    (after == null || !after.isLetterOrDigit())
+                ) {
+                    return@any true
+                }
+                index = lower.indexOf(key, index + 1)
+            }
+            false
+        }
+
         return when {
             has(
+                // Grocery chains, food shops and grocery apps.
                 "biedronka", "lidl", "auchan", "carrefour", "kaufland", "tesco",
-                "żabka", "zabka", "leclerc", "grocery", "groceries", "supermarket",
-                "spożyw", "delikates", "piekarni", "bakery", "warzyw",
-            ) -> "Groceries"
+                "żabka", "zabka", "leclerc", "stokrotka", "foodsi", "barbora",
+                "frisco", "netto", "topaz", "selgros", "makro", "eurocash",
+                "groszek", "lewiatan", "chata polska", "freshmarket", "intermarche",
+                "piotr i paweł", "piotr i pawel", "polo market", "grocery",
+                "groceries", "supermarket", "spożyw", "delikates", "piekarni",
+                "bakery", "warzyw", "warzywniak", "mięs", "owoc",
+            ) || hasWord("abc", "spar", "dino") -> "Groceries"
 
             has(
+                // Restaurants, bars, cafes and food delivery.
                 "restaurant", "restaurac", "mcdonald", "kfc", "burger", "pizza",
                 "sushi", "kebab", "cafe", "coffee", "starbucks", "bistro",
-                "pyszne", "wolt", "glovo", "eating", "dining",
-            ) -> "EatingOut"
+                "pyszne", "wolt", "glovo", "uber eats", "bolt food", "deliveroo",
+                "foodpanda", "eating", "dining", "pierog", "ramen", "burrito",
+                "gyros", "falafel", "zapiekank", "lodziarn", "cukierni",
+                "kawiarn", "pijalnia", "piwiarnia", "browar", "grill",
+                "barbecue", "bbq", "lunch", "obiad", "kolacja", "śniadani",
+                "brunch", "fast food", "fastfood", "food court", "domino",
+                "subway", "telepizza", "da grasso", "sphinx", "north fish",
+                "manekin", "costa coffee", "steak",
+            ) || hasWord("pub", "bar", "pho", "taco", "thai", "poke", "lody") -> "EatingOut"
 
             has(
-                "steam", "google play", "apple", "media markt", "media expert",
-                "x-kom", "morele", "komputronik", "neonet", "playstation", "xbox",
-            ) -> "Technology"
+                // Electronics, gaming and tech shops.
+                "steam", "google play", "apple", "media markt", "mediamarkt",
+                "media expert", "mediaexpert", "x-kom", "xkom", "morele",
+                "komputronik", "neonet", "playstation", "xbox", "samsung",
+                "xiaomi", "huawei", "lenovo", "nvidia", "geforce", "radeon",
+                "nintendo", "epic games", "ubisoft", "blizzard", "battle.net",
+                "riot games", "twitch", "aliexpress", "rtv euro agd",
+                "euro rtv agd", "rtveuroagd", "avans", "sferis",
+            ) || hasWord("dell", "msi", "amd", "intel", "acer", "asus", "gog") -> "Technology"
 
             has(
-                "rossmann", "hebe", "sephora", "douglas", "cosmetic", "kosmety", "beauty",
-            ) -> "Cosmetics"
+                // Drugstores, beauty shops and cosmetics brands.
+                "rossmann", "hebe", "sephora", "douglas", "cosmetic", "kosmety",
+                "beauty", "vinted", "notino", "lookfantastic", "cocolita",
+                "mydlarnia", "yves rocher", "oriflame", "mary kay", "eveline",
+                "ziaja", "bielenda", "tołpa", "tolpa", "lirene", "inglot",
+                "anwen", "resibo", "pharmaceris", "la roche", "vichy", "avene",
+                "cerave", "nivea", "loreal", "l'oreal", "garnier", "maybelline",
+                "rimmel", "bourjois", "catrice", "kiko", "wibo", "golden rose",
+                "perfum", "makijaż", "makijaz", "fryzjer", "barber", "paznok",
+                "manicure", "pedicure", "drogeria", "szampon", "pomadka",
+            ) || hasWord("avon", "essence", "nyx", "lovely") -> "Cosmetics"
 
             has(
+                // Pharmacies, clinics, doctors and wellness.
                 "pharmacy", "apteka", "doctor", "lekarz", "clinic", "klinik",
                 "hospital", "szpital", "dentist", "dentyst", "health",
-            ) -> "Health"
+                "stomatolog", "ortodont", "okulista", "optyk", "optometr",
+                "rehabilitac", "fizjoterap", "psycholog", "psychiatr", "terapi",
+                "lekarstw", "medic", "medycz", "przychodni", "poradni",
+                "diagnostyk", "laborator", "badania", "szczepien", "ginekolog",
+                "pediatr", "kardiolog", "dermatolog", "neurolog", "chirurg",
+                "pogotowie", "ratunkow", "sanatorium", "uzdrowisk", "wellness",
+                "fitness", "siłowni", "silowni", "yoga", "joga", "pływalni",
+                "plywalni", "trening", "suplement", "witamin", "superpharm",
+                "apteline", "znany lekarz", "znanylekarz", "luxmed", "medicover",
+                "enel-med", "polmed", "cardiomed", "weterynarz", "synevo",
+            ) || hasWord("leki", "gym", "basen", "doz") -> "Health"
 
             has(
-                "bill", "electric", "energy", "tauron", "pge", "enea", "orange",
-                "t-mobile", "netflix", "spotify", "rent", "czynsz", "internet",
-                "prąd", "ubezpiecz", "abonament", "subscrip",
-            ) -> "Bills"
+                // Utilities, phone/internet, insurance and subscriptions.
+                "bill", "electric", "energy", "tauron", "pge", "enea", "energa",
+                "orange", "t-mobile", "netia", "upc", "vectra", "inea", "heyah",
+                "lycamobile", "virgin mobile", "gazowni", "pgnig", "wodociąg",
+                "wodociag", "kanalizac", "śmieci", "smieci", "odpady",
+                "ogrzewanie", "ciepłowni", "cieplowni", "mieszkani", "kredyt",
+                "leasing", "podatek", "podatk", "opłat", "oplat", "rachunek",
+                "faktura", "telefon", "komórk", "komork", "czynsz", "rent",
+                "internet", "prąd", "ubezpiecz", "abonament", "subscrip",
+                "netflix", "spotify", "youtube", "disney", "hbo", "canal+",
+                "viaplay", "icloud", "google one", "microsoft 365", "office 365",
+                "adobe", "canva", "chatgpt", "openai", "claude", "anthropic",
+                "amazon prime", "prime video", "audioteka", "legimi", "empik go",
+                "storytel", "bookbeat", "audible", "patreon",
+            ) || hasWord("eon", "gaz", "rata", "zus", "play", "plus", "multimedia") -> "Bills"
 
             else -> "Misc"
         }

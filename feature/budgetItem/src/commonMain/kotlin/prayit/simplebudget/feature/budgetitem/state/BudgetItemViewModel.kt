@@ -23,6 +23,16 @@ class BudgetItemViewModel(
     private val _state = MutableStateFlow<BudgetItemState>(BudgetItemState.Loading)
     val state: StateFlow<BudgetItemState> = _state.asStateFlow()
 
+    val action = BudgetItemAction(
+        onTitleChanged = ::onTitleChanged,
+        onAmountChanged = ::onAmountChanged,
+        onTagSelected = ::onTagSelected,
+        onSaveChanges = ::onSaveChanges,
+        onDeleteRequest = ::onDeleteRequest,
+        onDeleteDismiss = ::onDeleteDismiss,
+        onDeleteConfirm = ::onDeleteConfirm,
+    )
+
     fun load(id: String) {
         _state.update { BudgetItemState.Loading }
 

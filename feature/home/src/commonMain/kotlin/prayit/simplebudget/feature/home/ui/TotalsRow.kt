@@ -15,6 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_spent_label
 import simplebudget.core.resources.generated.resources.home_vs_last_month
@@ -70,6 +71,14 @@ internal fun TotalsRow(
 @PhonePreviews
 @Composable
 private fun TotalsRowPreview() {
+    MParafiaTheme {
+        TotalsRow(totalSpent = 1234.56, previousMonthTotal = 1178.32)
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun TotalsRowTabletPreview() {
     MParafiaTheme {
         TotalsRow(totalSpent = 1234.56, previousMonthTotal = 1178.32)
     }

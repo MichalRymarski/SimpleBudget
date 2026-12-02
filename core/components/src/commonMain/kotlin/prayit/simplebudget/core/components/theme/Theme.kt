@@ -1,13 +1,16 @@
 package prayit.simplebudget.core.components.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
 import prayit.simplebudget.core.components.navigation.LocalSnackbarHostState
+import prayit.simplebudget.core.utils.AllDevicePreviews
 
 private val LightColorScheme = lightColorScheme(
     primary = primaryLight,
@@ -114,5 +117,16 @@ fun MParafiaTheme(
                 darkThemeToggle?.invoke()
             }
         )
+    }
+}
+
+@AllDevicePreviews
+@Composable
+private fun MParafiaThemePreview() {
+    MParafiaTheme {
+        Column {
+            Text("Title", style = MaterialTheme.typography.titleLarge)
+            Text("Body", style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }

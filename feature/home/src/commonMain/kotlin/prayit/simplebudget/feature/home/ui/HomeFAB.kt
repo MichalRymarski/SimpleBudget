@@ -6,6 +6,7 @@ import prayit.simplebudget.core.components.button.fab.AppFloatingActionButton
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.DeviceClass
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 
 
 @Composable
@@ -22,6 +23,19 @@ fun HomeFAB(
 private fun HomeFABPreview() {
     MParafiaTheme {
         HomeFAB(onClick = {}) {
+            Text("Go")
+        }
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun HomeFABTabletPreview() {
+    MParafiaTheme {
+        HomeFAB(
+            onClick = {},
+            deviceClass = DeviceClass.TabletPortrait,
+        ) {
             Text("Go")
         }
     }

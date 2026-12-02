@@ -44,8 +44,10 @@ import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.navigation.BaseScreen
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
+import prayit.simplebudget.core.domain.model.AppSettings
 import prayit.simplebudget.core.utils.DeviceClass
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import prayit.simplebudget.feature.settings.state.SettingsState
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_previous_month
@@ -230,5 +232,78 @@ private fun SettingsSwitch(
 private fun SettingsContentPreview() {
     MParafiaTheme {
         SettingsContent()
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun SettingsContentTabletPreview() {
+    MParafiaTheme {
+        SettingsContent(deviceClass = DeviceClass.TabletPortrait)
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun SettingsContentAutoExportPreview() {
+    MParafiaTheme {
+        SettingsContent(
+            state = SettingsState.Content(
+                settings = AppSettings(
+                    recipientEmail = "me@example.com",
+                    senderEmail = "sender@example.com",
+                    autoExportEnabled = true,
+                    autoExportWithManual = true,
+                ),
+            ),
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun SaveOnFocusLostTextFieldPreview() {
+    MParafiaTheme {
+        SaveOnFocusLostTextField(
+            value = "me@example.com",
+            onValueChange = {},
+            label = "Recipient email",
+        )
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun SaveOnFocusLostTextFieldTabletPreview() {
+    MParafiaTheme {
+        SaveOnFocusLostTextField(
+            value = "me@example.com",
+            onValueChange = {},
+            label = "Recipient email",
+        )
+    }
+}
+
+@PhonePreviews
+@Composable
+private fun SettingsSwitchPreview() {
+    MParafiaTheme {
+        SettingsSwitch(
+            label = "Auto export",
+            checked = true,
+            onCheckedChange = {},
+        )
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun SettingsSwitchTabletPreview() {
+    MParafiaTheme {
+        SettingsSwitch(
+            label = "Auto export",
+            checked = true,
+            onCheckedChange = {},
+        )
     }
 }

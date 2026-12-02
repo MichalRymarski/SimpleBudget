@@ -30,6 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import prayit.simplebudget.feature.home.state.AMOUNT_INPUT_REGEX
 import prayit.simplebudget.feature.home.state.FinancialTag
 import simplebudget.core.resources.generated.resources.Res
@@ -162,6 +163,24 @@ internal fun AddExpenseSheet(
 @PhonePreviews
 @Composable
 private fun AddExpenseSheetPreview() {
+    MParafiaTheme {
+        AddExpenseSheet(
+            title = "Groceries",
+            amount = "45.99",
+            selectedTag = FinancialTag.Groceries,
+            selectedDate = LocalDate(2026, 1, 3),
+            onTitleChanged = {},
+            onAmountChanged = {},
+            onTagSelected = {},
+            onConfirmAdd = {},
+            onDismiss = {},
+        )
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun AddExpenseSheetTabletPreview() {
     MParafiaTheme {
         AddExpenseSheet(
             title = "Groceries",

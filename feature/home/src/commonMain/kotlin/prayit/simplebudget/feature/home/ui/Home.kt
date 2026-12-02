@@ -248,6 +248,22 @@ fun HomeContentTabletPreview() {
                 currentYear = 2026,
                 totalSpent = 1234.56,
                 previousMonthTotal = 1178.32,
+                items = listOf(
+                    ExpenseItem(
+                        id = "1",
+                        title = "Groceries",
+                        amount = 45.99,
+                        date = kotlinx.datetime.LocalDate(2026, 1, 3),
+                        tag = FinancialTag.Groceries,
+                    ),
+                    ExpenseItem(
+                        id = "2",
+                        title = "Electric bill",
+                        amount = 120.00,
+                        date = kotlinx.datetime.LocalDate(2026, 1, 1),
+                        tag = FinancialTag.Bills,
+                    ),
+                ),
             ),
             deviceClass = DeviceClass.TabletPortrait,
         )

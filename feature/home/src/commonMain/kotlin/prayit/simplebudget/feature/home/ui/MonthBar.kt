@@ -31,6 +31,7 @@ import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.DeviceClass
 import prayit.simplebudget.core.utils.Month
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_add_expense
 import simplebudget.core.resources.generated.resources.home_export_content_description
@@ -151,6 +152,21 @@ private fun MonthBarPreview() {
         MonthBar(
             month = Month.January,
             year = 2026,
+            onPreviousMonth = {},
+            onNextMonth = {},
+            onAddClick = {},
+        )
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun MonthBarTabletPreview() {
+    MParafiaTheme {
+        MonthBar(
+            month = Month.January,
+            year = 2026,
+            deviceClass = DeviceClass.TabletPortrait,
             onPreviousMonth = {},
             onNextMonth = {},
             onAddClick = {},

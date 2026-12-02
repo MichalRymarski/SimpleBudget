@@ -16,6 +16,7 @@ import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_notification_dismiss
 import simplebudget.core.resources.generated.resources.home_notification_message
@@ -57,6 +58,14 @@ internal fun NotificationCaptureBanner(
 @PhonePreviews
 @Composable
 private fun NotificationCaptureBannerPreview() {
+    MParafiaTheme {
+        NotificationCaptureBanner()
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun NotificationCaptureBannerTabletPreview() {
     MParafiaTheme {
         NotificationCaptureBanner()
     }

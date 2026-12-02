@@ -15,6 +15,7 @@ import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_export_error_dismiss
 
@@ -48,6 +49,14 @@ internal fun ExportErrorBanner(
 @PhonePreviews
 @Composable
 private fun ExportErrorBannerPreview() {
+    MParafiaTheme {
+        ExportErrorBanner(message = "Export failed")
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun ExportErrorBannerTabletPreview() {
     MParafiaTheme {
         ExportErrorBanner(message = "Export failed")
     }

@@ -482,3 +482,51 @@ object DatabaseBindings {
 ```
 
 Room uses `expect fun getDatabaseBuilder(): RoomDatabase.Builder<AppDatabase>` — Android takes `Context` via `AppContext.instance`, JVM/iOS use file path. `createDatabase()` in common adds `BundledSQLiteDriver` and `Dispatchers.IO`.
+
+## Patterns & Pitfalls
+
+### Text input must have a local echo (never round-trip through the ViewModel)
+
+A fully controlled `OutlinedTextField` fed by async ViewModel state (`combine` on a background dispatcher → `stateIn` → `collectAsState`) desyncs from the field's instant internal buffer — the classic symptom is an **extra letter / cursor jump while typing**. The state chain itself stays clean (+1 char per keystroke); the bug is view-layer.
+
+The pattern (see `AddExpenseSheet.kt`):
+
+```kotlin
+var localTitle by remember { mutableStateOf(title) }
+// Adopt external prop changes (edit pre-fill, open-reset race). Echoes are no-ops.
+LaunchedEffect(title) { if (title != localTitle) localTitle = title }
+
+OutlinedTextField(
+    value = localTitle,
+    onValueChange = {
+        localTitle = it        // instant render
+        onTitleChanged(it)     // ViewModel still owns persistence
+    },
+)
+```
+
+- Seed `remember` from props — the sheet lives inside `if (showAddSheet)`, so close/reopen re-seeds. That covers the edit case.
+- The `LaunchedEffect` only fires for changes you didn't trigger (props changed while already composed). Keep it.
+- Input filtering must use the **same** validation the ViewModel applies (e.g. shared `AMOUNT_INPUT_REGEX` in `HomeViewModel.kt`), otherwise a rejected char flashes then gets clobbered by the echo.
+- Read `enabled`/validation from the local values so it reacts in the same frame.
+
+### Callbacks: one `Action` data class, owned by the ViewModel
+
+When a screen passes 5+ lambdas down, encapsulate them:
+
+1. `data class XxxAction(...)` in `state/` with **all params defaulted to `{}`** (previews need no args).
+2. ViewModel exposes a **single stable instance**: `val action = XxxAction(onFoo = ::onFoo, ...)`. Built once — never inline it at the call site, that creates fresh bound references every recomposition and defeats Compose's skip equality.
+3. Callbacks the VM can't own (navigation from `NavHost`) are filled by the screen via `action.copy(onX = onX)`.
+4. `XxxContent(..., action: XxxAction = XxxAction())` replaces the N bare params; body references `action.onX`.
+
+Screen keeps receiving `onBack` per convention (even if the content body doesn't use it).
+
+### Recomposition debugging
+
+- Use **Rebugger** (`io.github.theapache64:rebugger`) temporarily — wraps a composable call, logs which params changed and old→new values. Add the dependency only to the target being debugged, strip it before merging (it logs every keystroke).
+- Desktop `:desktopApp:run` spawns **two windows sharing one singleton ViewModel** — every log line appears doubled. Not a bug.
+- If state logs show a clean monotonic chain but the UI still glitches, the bug is view-layer (stale controlled value), not state.
+
+### IDE
+
+- `KaBaseIllegalPsiException` from an Alt+Enter quick-fix = IntelliJ K2 bug (inlining a library-module lambda into a source module). Dismiss, edit manually. Gradle build is unaffected. If persistent: Invalidate Caches.

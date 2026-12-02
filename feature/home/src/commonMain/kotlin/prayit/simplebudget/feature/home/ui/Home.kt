@@ -8,18 +8,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import prayit.simplebudget.core.components.navigation.SnackbarMessage
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atStartOfDayIn
+import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.navigation.BaseScreen
+import prayit.simplebudget.core.components.navigation.SnackbarMessage
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.DeviceClass
@@ -28,8 +40,13 @@ import prayit.simplebudget.core.utils.PhonePreviews
 import prayit.simplebudget.core.utils.TabletPreviews
 import prayit.simplebudget.feature.home.state.ExpenseItem
 import prayit.simplebudget.feature.home.state.FinancialTag
+import prayit.simplebudget.feature.home.state.HomeAction
 import prayit.simplebudget.feature.home.state.HomeState
 import prayit.simplebudget.feature.home.state.HomeViewModel
+import simplebudget.core.resources.generated.resources.Res
+import simplebudget.core.resources.generated.resources.home_dialog_cancel
+import simplebudget.core.resources.generated.resources.home_dialog_ok
+import kotlin.time.Instant
 
 @Composable
 fun HomeScreen(
@@ -42,6 +59,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.state.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) viewModel.refreshNotificationBanner()
@@ -59,23 +77,10 @@ fun HomeScreen(
     HomeContent(
         state = state,
         deviceClass = deviceClass,
-        onBack = onBack,
-        onPreviousMonth = viewModel::onPreviousMonth,
-        onNextMonth = viewModel::onNextMonth,
-        onAddClick = viewModel::onToggleAddSheet,
-        onExportMonth = viewModel::onExportMonth,
-        onExportMonthXlsx = viewModel::onExportMonthXlsx,
-        onExportHistory = viewModel::onExportHistory,
-        onTitleChanged = viewModel::onTitleChanged,
-        onAmountChanged = viewModel::onAmountChanged,
-        onTagSelected = viewModel::onTagSelected,
-        onDateSelected = viewModel::onDateSelected,
-        onConfirmAdd = viewModel::onConfirmAdd,
-        onExpenseClick = onExpenseClick,
-        onExportErrorDismiss = viewModel::onExportErrorDismiss,
-        onNotificationBannerDismiss = viewModel::onNotificationBannerDismiss,
-        onOpenNotificationSettings = viewModel::openNotificationSettings,
-        onOpenSettings = onOpenSettings,
+        action = viewModel.action.copy(
+            onExpenseClick = onExpenseClick,
+            onOpenSettings = onOpenSettings,
+        ),
     )
 }
 
@@ -84,25 +89,10 @@ fun HomeScreen(
 fun HomeContent(
     state: HomeState = HomeState.Content(),
     deviceClass: DeviceClass = DeviceClass.PhonePortrait,
-    onBack: () -> Unit = {},
-    onPreviousMonth: () -> Unit = {},
-    onNextMonth: () -> Unit = {},
-    onAddClick: () -> Unit = {},
-    onExportMonth: () -> Unit = {},
-    onExportMonthXlsx: () -> Unit = {},
-    onExportHistory: () -> Unit = {},
-    onTitleChanged: (String) -> Unit = {},
-    onAmountChanged: (String) -> Unit = {},
-    onTagSelected: (FinancialTag) -> Unit = {},
-    onDateSelected: (kotlinx.datetime.LocalDate) -> Unit = {},
-    onConfirmAdd: () -> Unit = {},
-    onExpenseClick: (id: String) -> Unit = {},
-    onExportErrorDismiss: () -> Unit = {},
-    onNotificationBannerDismiss: () -> Unit = {},
-    onOpenNotificationSettings: () -> Unit = {},
-    onOpenSettings: () -> Unit = {},
+    action: HomeAction = HomeAction(),
 ) {
     val content = state as? HomeState.Content ?: return
+    var showDatePicker: Boolean by remember { mutableStateOf(false) }
 
     if (content.showAddSheet) {
         AddExpenseSheet(
@@ -110,13 +100,42 @@ fun HomeContent(
             amount = content.amount,
             selectedTag = content.selectedTag,
             selectedDate = content.selectedDate,
-            onTitleChanged = onTitleChanged,
-            onAmountChanged = onAmountChanged,
-            onTagSelected = onTagSelected,
-            onDateSelected = onDateSelected,
-            onConfirmAdd = onConfirmAdd,
-            onDismiss = onAddClick,
+            onTitleChanged = action.onTitleChanged,
+            onAmountChanged = action.onAmountChanged,
+            onTagSelected = action.onTagSelected,
+            onConfirmAdd = action.onConfirmAdd,
+            onDismiss = action.onAddClick,
+            onDatePickerRequested = { showDatePicker = true },
         )
+    }
+
+    if (showDatePicker) {
+        val datePickerState = rememberDatePickerState(
+            initialSelectedDateMillis = content.selectedDate.atStartOfDayIn(TimeZone.UTC)
+                .toEpochMilliseconds(),
+        )
+        DatePickerDialog(
+            onDismissRequest = { showDatePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    datePickerState.selectedDateMillis?.let { millis ->
+                        val instant = Instant.fromEpochMilliseconds(millis)
+                        val date = instant.toLocalDateTime(TimeZone.UTC).date
+                        action.onDateSelected(date)
+                        showDatePicker = false
+                    }
+                }) {
+                    Text(stringResource(Res.string.home_dialog_ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDatePicker = false }) {
+                    Text(stringResource(Res.string.home_dialog_cancel))
+                }
+            },
+        ) {
+            DatePicker(state = datePickerState)
+        }
     }
 
     val spacing = LocalAppSpacing.current
@@ -138,14 +157,14 @@ fun HomeContent(
             if (content.exportError != null) {
                 ExportErrorBanner(
                     message = content.exportError,
-                    onDismiss = onExportErrorDismiss,
+                    onDismiss = action.onExportErrorDismiss,
                 )
             }
 
             if (content.showNotificationBanner) {
                 NotificationCaptureBanner(
-                    onOpenSettings = onOpenNotificationSettings,
-                    onDismiss = onNotificationBannerDismiss,
+                    onOpenSettings = action.onOpenNotificationSettings,
+                    onDismiss = action.onNotificationBannerDismiss,
                 )
             }
 
@@ -167,7 +186,7 @@ fun HomeContent(
                 items(content.items, key = { it.id }) { item ->
                     ExpenseItemRow(
                         item = item,
-                        onClick = { onExpenseClick(item.id) },
+                        onClick = { action.onExpenseClick(item.id) },
                     )
                 }
             }
@@ -176,13 +195,13 @@ fun HomeContent(
                 month = content.currentMonth,
                 year = content.currentYear,
                 deviceClass = deviceClass,
-                onPreviousMonth = onPreviousMonth,
-                onNextMonth = onNextMonth,
-                onAddClick = onAddClick,
-                onExportMonth = onExportMonth,
-                onExportMonthXlsx = onExportMonthXlsx,
-                onExportHistory = onExportHistory,
-                onOpenSettings = onOpenSettings,
+                onPreviousMonth = action.onPreviousMonth,
+                onNextMonth = action.onNextMonth,
+                onAddClick = action.onAddClick,
+                onExportMonth = action.onExportMonth,
+                onExportMonthXlsx = action.onExportMonthXlsx,
+                onExportHistory = action.onExportHistory,
+                onOpenSettings = action.onOpenSettings,
             )
         }
     }

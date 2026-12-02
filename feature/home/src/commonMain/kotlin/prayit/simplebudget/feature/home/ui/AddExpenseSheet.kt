@@ -8,15 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -28,71 +25,40 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.number
-import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.feature.home.state.AMOUNT_INPUT_REGEX
 import prayit.simplebudget.feature.home.state.FinancialTag
 import simplebudget.core.resources.generated.resources.Res
 import simplebudget.core.resources.generated.resources.home_add_button
 import simplebudget.core.resources.generated.resources.home_add_expense_title
 import simplebudget.core.resources.generated.resources.home_dialog_cancel
-import simplebudget.core.resources.generated.resources.home_dialog_ok
 import simplebudget.core.resources.generated.resources.home_expense_amount_label
 import simplebudget.core.resources.generated.resources.home_expense_tag_label
 import simplebudget.core.resources.generated.resources.home_expense_title_label
-import kotlin.time.Instant
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddExpenseSheet(
-    title: String,
-    amount: String,
     selectedTag: FinancialTag,
     selectedDate: LocalDate,
     onTitleChanged: (String) -> Unit,
     onAmountChanged: (String) -> Unit,
     onTagSelected: (FinancialTag) -> Unit,
-    onDateSelected: (LocalDate) -> Unit,
     onConfirmAdd: () -> Unit,
     onDismiss: () -> Unit,
+    title: String? = null,
+    amount: String? = null,
+    onDatePickerRequested: () -> Unit = {},
 ) {
-    var showDatePicker by remember { mutableStateOf(false) }
-
-    if (showDatePicker) {
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = selectedDate.atStartOfDayIn(TimeZone.UTC).toEpochMilliseconds(),
-        )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    datePickerState.selectedDateMillis?.let { millis ->
-                        val instant = Instant.fromEpochMilliseconds(millis)
-                        val date = instant.toLocalDateTime(TimeZone.UTC).date
-                        onDateSelected(date)
-                    }
-                    showDatePicker = false
-                }) {
-                    Text(stringResource(Res.string.home_dialog_ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) {
-                    Text(stringResource(Res.string.home_dialog_cancel))
-                }
-            },
-        ) {
-            DatePicker(state = datePickerState)
-        }
-    }
-
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val spacing = LocalAppSpacing.current
+
+    var localTitle by remember { mutableStateOf(title ?: "") }
+    var localAmount by remember { mutableStateOf(amount ?: "") }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -111,16 +77,24 @@ internal fun AddExpenseSheet(
             )
 
             OutlinedTextField(
-                value = title,
-                onValueChange = onTitleChanged,
+                value = localTitle,
+                onValueChange = {
+                    localTitle = it
+                    onTitleChanged(it)
+                },
                 label = { Text(stringResource(Res.string.home_expense_title_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
 
             OutlinedTextField(
-                value = amount,
-                onValueChange = onAmountChanged,
+                value = localAmount,
+                onValueChange = {
+                    if (it.isEmpty() || it.matches(AMOUNT_INPUT_REGEX)) {
+                        localAmount = it
+                        onAmountChanged(it)
+                    }
+                },
                 label = { Text(stringResource(Res.string.home_expense_amount_label)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
@@ -168,13 +142,14 @@ internal fun AddExpenseSheet(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier
                             .clip(MaterialTheme.shapes.small)
-                            .clickable { showDatePicker = true }
+                            .clickable { onDatePickerRequested() }
                             .padding(horizontal = spacing.md, vertical = spacing.sm),
                     )
 
                     TextButton(
                         onClick = onConfirmAdd,
-                        enabled = title.isNotBlank() && amount.toDoubleOrNull() != null && (amount.toDoubleOrNull() ?: 0.0) > 0.0,
+                        enabled = localTitle.isNotBlank() && localAmount.toDoubleOrNull() != null && (localAmount.toDoubleOrNull()
+                            ?: 0.0) > 0.0,
                     ) {
                         Text(stringResource(Res.string.home_add_button))
                     }
@@ -196,7 +171,6 @@ private fun AddExpenseSheetPreview() {
             onTitleChanged = {},
             onAmountChanged = {},
             onTagSelected = {},
-            onDateSelected = {},
             onConfirmAdd = {},
             onDismiss = {},
         )

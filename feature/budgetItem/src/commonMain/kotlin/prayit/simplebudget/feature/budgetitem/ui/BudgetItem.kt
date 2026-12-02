@@ -49,6 +49,7 @@ import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.DeviceClass
 import prayit.simplebudget.core.utils.PhonePreviews
 import prayit.simplebudget.core.utils.TabletPreviews
+import prayit.simplebudget.feature.budgetitem.state.BudgetItemAction
 import prayit.simplebudget.feature.budgetitem.state.BudgetItemState
 import prayit.simplebudget.feature.budgetitem.state.BudgetItemViewModel
 import prayit.simplebudget.feature.budgetitem.state.ExpenseTag
@@ -83,14 +84,7 @@ fun BudgetItemScreen(
     BudgetItemContent(
         state = state,
         deviceClass = deviceClass,
-        onBack = onBack,
-        onTitleChanged = viewModel::onTitleChanged,
-        onAmountChanged = viewModel::onAmountChanged,
-        onTagSelected = viewModel::onTagSelected,
-        onSaveChanges = viewModel::onSaveChanges,
-        onDeleteRequest = viewModel::onDeleteRequest,
-        onDeleteDismiss = viewModel::onDeleteDismiss,
-        onDeleteConfirm = viewModel::onDeleteConfirm,
+        action = viewModel.action.copy(onBack = onBack),
     )
 }
 
@@ -99,21 +93,14 @@ fun BudgetItemScreen(
 fun BudgetItemContent(
     state: BudgetItemState = BudgetItemState.Loading,
     deviceClass: DeviceClass = DeviceClass.PhonePortrait,
-    onBack: () -> Unit = {},
-    onTitleChanged: (String) -> Unit = {},
-    onAmountChanged: (String) -> Unit = {},
-    onTagSelected: (ExpenseTag) -> Unit = {},
-    onSaveChanges: () -> Unit = {},
-    onDeleteRequest: () -> Unit = {},
-    onDeleteDismiss: () -> Unit = {},
-    onDeleteConfirm: () -> Unit = {},
+    action: BudgetItemAction = BudgetItemAction(),
 ) {
     val content = state as? BudgetItemState.Content
     val spacing = LocalAppSpacing.current
 
     if (content?.showDeleteDialog == true) {
         AlertDialog(
-            onDismissRequest = onDeleteDismiss,
+            onDismissRequest = action.onDeleteDismiss,
             title = { Text(stringResource(Res.string.budgetitem_delete_title)) },
             text = {
                 Text(buildAnnotatedString {
@@ -125,12 +112,12 @@ fun BudgetItemContent(
                 })
             },
             confirmButton = {
-                TextButton(onClick = onDeleteConfirm) {
+                TextButton(onClick = action.onDeleteConfirm) {
                     Text(stringResource(Res.string.budgetitem_delete))
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDeleteDismiss) {
+                TextButton(onClick = action.onDeleteDismiss) {
                     Text(stringResource(Res.string.budgetitem_cancel))
                 }
             },
@@ -144,7 +131,7 @@ fun BudgetItemContent(
             TopAppBar(
                 title = {},
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = action.onBack) {
                         Icon(
                             Lucide.ArrowLeft,
                             contentDescription = stringResource(Res.string.budgetitem_back)
@@ -152,7 +139,7 @@ fun BudgetItemContent(
                     }
                 },
                 actions = {
-                    IconButton(onClick = onDeleteRequest) {
+                    IconButton(onClick = action.onDeleteRequest) {
                         Icon(
                             Lucide.Trash2,
                             contentDescription = stringResource(Res.string.budgetitem_delete),
@@ -166,7 +153,7 @@ fun BudgetItemContent(
             if (content?.hasChanges == true) {
                 AppFloatingActionButton(
                     deviceClass = deviceClass,
-                    onClick = onSaveChanges,
+                    onClick = action.onSaveChanges,
                 ) {
                     Icon(
                         Lucide.Check,
@@ -199,7 +186,7 @@ fun BudgetItemContent(
                 ) {
                     OutlinedTextField(
                         value = state.editTitle,
-                        onValueChange = onTitleChanged,
+                        onValueChange = action.onTitleChanged,
                         textStyle = MaterialTheme.typography.headlineMedium.copy(
                             textAlign = TextAlign.Center,
                         ),
@@ -220,7 +207,7 @@ fun BudgetItemContent(
 
                     OutlinedTextField(
                         value = state.editAmount,
-                        onValueChange = onAmountChanged,
+                        onValueChange = action.onAmountChanged,
                         textStyle = MaterialTheme.typography.headlineSmall.copy(
                             textAlign = TextAlign.Center,
                         ),
@@ -245,7 +232,7 @@ fun BudgetItemContent(
                             BudgetItemTagChip(
                                 tag = tag,
                                 selected = tag == state.editTag,
-                                onClick = { onTagSelected(tag) },
+                                onClick = { action.onTagSelected(tag) },
                             )
                         }
                     }
@@ -309,6 +296,14 @@ private fun BudgetItemTagChipPreview() {
     }
 }
 
+@TabletPreviews
+@Composable
+private fun BudgetItemTagChipTabletPreview() {
+    MParafiaTheme {
+        BudgetItemTagChip(tag = ExpenseTag.Groceries, selected = true, onClick = {})
+    }
+}
+
 @PhonePreviews
 @Composable
 fun BudgetItemContentPreview() {
@@ -366,5 +361,21 @@ fun BudgetItemContentTabletPreview() {
             ),
             deviceClass = DeviceClass.TabletPortrait,
         )
+    }
+}
+
+@PhonePreviews
+@Composable
+fun BudgetItemContentLoadingPreview() {
+    MParafiaTheme {
+        BudgetItemContent(state = BudgetItemState.Loading)
+    }
+}
+
+@PhonePreviews
+@Composable
+fun BudgetItemContentNotFoundPreview() {
+    MParafiaTheme {
+        BudgetItemContent(state = BudgetItemState.NotFound)
     }
 }

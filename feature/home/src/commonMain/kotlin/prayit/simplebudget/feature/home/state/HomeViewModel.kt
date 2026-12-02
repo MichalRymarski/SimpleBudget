@@ -2,7 +2,6 @@ package prayit.simplebudget.feature.home.state
 
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
-import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +27,7 @@ import prayit.simplebudget.core.domain.repository.ExportRepository
 import prayit.simplebudget.core.domain.repository.SettingsRepository
 import prayit.simplebudget.core.utils.Month
 import prayit.simplebudget.di.AppScope
+import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
 
 @SingleIn(AppScope::class)
@@ -82,6 +82,23 @@ class HomeViewModel(
         state.copy(showNotificationBanner = banner)
     }.stateIn(scope, SharingStarted.WhileSubscribed(5000), HomeState.Content())
 
+    val action = HomeAction(
+        onPreviousMonth = ::onPreviousMonth,
+        onNextMonth = ::onNextMonth,
+        onAddClick = ::onToggleAddSheet,
+        onExportMonth = ::onExportMonth,
+        onExportMonthXlsx = ::onExportMonthXlsx,
+        onExportHistory = ::onExportHistory,
+        onTitleChanged = ::onTitleChanged,
+        onAmountChanged = ::onAmountChanged,
+        onTagSelected = ::onTagSelected,
+        onDateSelected = ::onDateSelected,
+        onConfirmAdd = ::onConfirmAdd,
+        onExportErrorDismiss = ::onExportErrorDismiss,
+        onNotificationBannerDismiss = ::onNotificationBannerDismiss,
+        onOpenNotificationSettings = ::openNotificationSettings,
+    )
+
     fun onPreviousMonth() {
         _monthYear.update {
             val prevMonth = it.month.previous()
@@ -109,7 +126,7 @@ class HomeViewModel(
     }
 
     fun onAmountChanged(value: String) {
-        if (value.isEmpty() || value.matches(Regex("^\\d*\\.?\\d{0,2}$"))) {
+        if (value.isEmpty() || value.matches(AMOUNT_INPUT_REGEX)) {
             _formState.update { it.copy(amount = value) }
         }
     }
@@ -223,6 +240,9 @@ class HomeViewModel(
         _exportError.update { throwable.message ?: "Export failed" }
     }
 }
+
+// Shared with AddExpenseSheet so the field filters input exactly like the ViewModel accepts it.
+internal val AMOUNT_INPUT_REGEX = Regex("^\\d*\\.?\\d{0,2}$")
 
 private data class MonthYear(val month: Month, val year: Int)
 

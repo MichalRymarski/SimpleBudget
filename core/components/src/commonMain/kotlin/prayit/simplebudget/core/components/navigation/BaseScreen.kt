@@ -14,9 +14,13 @@ import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.DeviceClass
+import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 
 data class NavigationItem(
     val label: @Composable () -> Unit,
@@ -101,6 +105,37 @@ fun BaseScreen(
                 }
                 content(Modifier.weight(1f))
             }
+        }
+    }
+}
+
+private val PreviewNavItems = listOf(
+    NavigationItem(label = { Text("Home") }, selected = true, onClick = {}),
+    NavigationItem(label = { Text("Settings") }, selected = false, onClick = {}),
+)
+
+@PhonePreviews
+@Composable
+private fun BaseScreenPreview() {
+    MParafiaTheme {
+        BaseScreen(
+            deviceClass = DeviceClass.PhonePortrait,
+            items = PreviewNavItems,
+        ) { modifier ->
+            Text("Content", modifier = modifier)
+        }
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun BaseScreenTabletPreview() {
+    MParafiaTheme {
+        BaseScreen(
+            deviceClass = DeviceClass.TabletPortrait,
+            items = PreviewNavItems,
+        ) { modifier ->
+            Text("Content", modifier = modifier)
         }
     }
 }

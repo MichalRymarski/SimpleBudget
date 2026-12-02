@@ -20,6 +20,7 @@ import kotlinx.datetime.LocalDate
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import prayit.simplebudget.feature.home.state.ExpenseItem
 import prayit.simplebudget.feature.home.state.FinancialTag
 
@@ -79,6 +80,22 @@ internal fun ExpenseItemRow(
 @PhonePreviews
 @Composable
 private fun ExpenseItemRowPreview() {
+    MParafiaTheme {
+        ExpenseItemRow(
+            item = ExpenseItem(
+                id = "1",
+                title = "Groceries",
+                amount = 45.99,
+                date = LocalDate(2026, 1, 3),
+                tag = FinancialTag.Groceries,
+            ),
+        )
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun ExpenseItemRowTabletPreview() {
     MParafiaTheme {
         ExpenseItemRow(
             item = ExpenseItem(

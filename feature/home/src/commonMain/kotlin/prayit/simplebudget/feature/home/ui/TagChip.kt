@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Color
 import prayit.simplebudget.core.components.theme.LocalAppSpacing
 import prayit.simplebudget.core.components.theme.MParafiaTheme
 import prayit.simplebudget.core.utils.PhonePreviews
+import prayit.simplebudget.core.utils.TabletPreviews
 import prayit.simplebudget.feature.home.state.FinancialTag
 
 @Composable
@@ -57,6 +58,14 @@ internal fun TagChip(
 @PhonePreviews
 @Composable
 private fun TagChipPreview() {
+    MParafiaTheme {
+        TagChip(tag = FinancialTag.Groceries, selected = true, onClick = {})
+    }
+}
+
+@TabletPreviews
+@Composable
+private fun TagChipTabletPreview() {
     MParafiaTheme {
         TagChip(tag = FinancialTag.Groceries, selected = true, onClick = {})
     }

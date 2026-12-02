@@ -2,10 +2,12 @@ package prayit.simplebudget.core.components.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.*
+import prayit.simplebudget.core.components.navigation.LocalSnackbarHostState
 
 private val LightColorScheme = lightColorScheme(
     primary = primaryLight,
@@ -98,6 +100,8 @@ fun MParafiaTheme(
     CompositionLocalProvider(
         LocalThemeIsDark provides isDarkState,
         LocalAppSpacing provides spacing,
+        // Fallback for previews; NavHost overrides this with the real singleton inside content.
+        LocalSnackbarHostState provides remember { SnackbarHostState() },
     ) {
         val isDark = isDark ?: (isDarkState.value)
         onThemeChanged(!isDark)

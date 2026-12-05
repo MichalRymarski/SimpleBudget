@@ -9,6 +9,7 @@ plugins {
 android {
     namespace = "prayit.simplebudget.androidApp"
     compileSdk = project.property("ANDROID_COMPILE_SDK").toString().toInt()
+    compileSdkMinor = project.property("ANDROID_COMPILE_SDK_MINOR").toString().toInt()
 
     defaultConfig {
         minSdk = project.property("ANDROID_MIN_SDK").toString().toInt()
@@ -83,6 +84,8 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            merges += "/META-INF/LICENSE.md"
+            merges += "/META-INF/NOTICE.md"
         }
     }
 

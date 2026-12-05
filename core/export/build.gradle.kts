@@ -11,7 +11,11 @@ plugins {
 kotlin {
     android {
         namespace = "prayit.simplebudget.core.export"
-        compileSdk = project.property("ANDROID_COMPILE_SDK").toString().toInt()
+        compileSdk {
+            version = release(project.property("ANDROID_COMPILE_SDK").toString().toInt()) {
+                minorApiLevel = project.property("ANDROID_COMPILE_SDK_MINOR").toString().toInt()
+            }
+        }
         minSdk = project.property("ANDROID_MIN_SDK").toString().toInt()
         androidResources {
             enable = true
